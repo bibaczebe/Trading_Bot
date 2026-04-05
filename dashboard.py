@@ -30,7 +30,7 @@ st.set_page_config(
 # ── Load config ────────────────────────────────────────────────────────────
 @st.cache_data(ttl=60)
 def load_config():
-    with open("config.yaml") as f:
+    with open("config.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 CONFIG = load_config()
