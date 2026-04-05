@@ -1,0 +1,130 @@
+# ═══════════════════════════════════════════════════════
+#  TRADING BOT — Master Configuration
+# ═══════════════════════════════════════════════════════
+
+# ─── MODE ───────────────────────────────────────────────
+mode: "testnet"   # "testnet" | "mainnet"
+
+# ─── TRADING PAIRS ──────────────────────────────────────
+symbols:
+  - BTCUSDT
+  - ETHUSDT
+  - SOLUSDT
+  - BNBUSDT
+  - XRPUSDT
+  - ADAUSDT
+
+# ─── SCAN AGENT ─────────────────────────────────────────
+scan:
+  interval_seconds: 30          # How often to scan markets
+  volume_spike_threshold: 2.0   # Volume > 2x 24h avg = spike
+  price_move_threshold: 0.5     # % move to flag as unusual
+  min_volume_24h_usdt: 10000000 # Min 10M USDT 24h vol
+  max_spread_pct: 0.1           # Max bid/ask spread %
+
+# ─── RESEARCH AGENT ─────────────────────────────────────
+research:
+  rss_fetch_interval_minutes: 15
+  max_articles_per_feed: 5
+  sentiment_window_hours: 24    # How many hours of news to consider
+  rss_feeds:
+    - url: "https://cointelegraph.com/rss"
+      name: "CoinTelegraph"
+    - url: "https://coindesk.com/arc/outboundfeeds/rss/"
+      name: "CoinDesk"
+    - url: "https://decrypt.co/feed"
+      name: "Decrypt"
+    - url: "https://bitcoinmagazine.com/.rss/full/"
+      name: "Bitcoin Magazine"
+    - url: "https://cryptonews.com/news/feed/"
+      name: "CryptoNews"
+    - url: "https://feeds.feedburner.com/CryptoCoinsNews"
+      name: "CCN"
+    - url: "https://u.today/rss"
+      name: "U.Today"
+    - url: "https://ambcrypto.com/feed/"
+      name: "AMBCrypto"
+    - url: "https://www.binance.com/en/blog/rss"
+      name: "Binance Blog"
+
+# ─── PREDICTION AGENT ───────────────────────────────────
+prediction:
+  min_confidence_threshold: 65  # % — below this, reject signal
+  xgboost_model_path: "models/xgboost_model.pkl"
+  llm_weight: 0.35              # Weight of LLM in final confidence
+  xgboost_weight: 0.65          # Weight of XGBoost in final confidence
+  lookback_candles: 100         # Candles to use for indicators
+  timeframes:
+    - "5m"
+    - "15m"
+    - "1h"
+
+# ─── INDICATORS ─────────────────────────────────────────
+indicators:
+  rsi_period: 14
+  macd_fast: 12
+  macd_slow: 26
+  macd_signal: 9
+  bb_period: 20
+  bb_std: 2.0
+  ema_periods: [20, 50, 200]
+  vwap_window: 14
+
+# ─── RISK AGENT ─────────────────────────────────────────
+risk:
+  max_risk_per_trade: 0.02       # 2% of account per trade
+  max_daily_drawdown: 0.05       # 5% max daily loss
+  max_open_positions: 3
+  min_risk_reward_ratio: 2.0
+  default_leverage: 5
+  max_leverage: 10
+  kelly_fraction: 0.25           # Quarter Kelly for position sizing
+  use_kelly: true                # false = use fixed fractional
+
+# ─── EXECUTION AGENT ────────────────────────────────────
+execution:
+  order_type: "MARKET"           # "MARKET" | "LIMIT"
+  limit_order_slippage: 0.05     # % — limit price offset from market
+  trailing_stop_pct: 1.5         # % trailing stop after breakeven
+  breakeven_trigger_r: 1.0       # Move to breakeven after +1R
+  partial_close_at_tp1: 0.5      # Close 50% at first TP level
+  max_hold_time_hours: 48        # Force close after 48h
+  position_check_interval: 10    # Seconds between position checks
+
+# ─── LEARNING AGENT ─────────────────────────────────────
+learning:
+  db_path_testnet: "data/trades_testnet.db"
+  db_path_mainnet: "data/trades_mainnet.db"
+  retrain_every_n_trades: 50
+  weekly_report_day: "sunday"    # Day to send weekly report
+  weekly_report_hour: 9          # Hour (UTC) to send report
+  min_training_samples: 100      # Min trades before training XGBoost
+
+# ─── TELEGRAM ───────────────────────────────────────────
+telegram:
+  enabled: true
+  notify_on_signal: true
+  notify_on_open: true
+  notify_on_close: true
+  notify_on_error: true
+  notify_on_daily_summary: true
+
+# ─── DASHBOARD ──────────────────────────────────────────
+dashboard:
+  port: 8501
+  refresh_interval_seconds: 5
+  max_log_lines: 200
+  max_closed_trades_shown: 20
+
+# ─── CLAUDE API ─────────────────────────────────────────
+claude:
+  model: "claude-sonnet-4-6"
+  max_tokens: 1024
+  temperature: 0.3
+
+# ─── LOGGING ────────────────────────────────────────────
+logging:
+  level: "INFO"               # DEBUG | INFO | WARNING | ERROR
+  log_file: "logs/system.log"
+  max_bytes: 10485760         # 10 MB
+  backup_count: 5

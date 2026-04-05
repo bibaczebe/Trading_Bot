@@ -1,0 +1,51 @@
+# ─── Core ──────────────────────────────────────────────
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+asyncio-mqtt>=0.16.0
+
+# ─── Binance ───────────────────────────────────────────
+python-binance>=1.0.19
+websockets>=12.0
+
+# ─── Claude / Anthropic ────────────────────────────────
+anthropic>=0.34.0
+
+# ─── Machine Learning ──────────────────────────────────
+xgboost>=2.0.0
+scikit-learn>=1.4.0
+joblib>=1.3.0
+
+# ─── Data & Analysis ───────────────────────────────────
+pandas>=2.1.0
+numpy>=1.26.0
+ta>=0.11.0
+
+# ─── News & RSS ────────────────────────────────────────
+feedparser>=6.0.11
+newsapi-python>=0.2.7
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=5.0.0
+
+# ─── Telegram ──────────────────────────────────────────
+python-telegram-bot>=20.7
+
+# ─── Dashboard ─────────────────────────────────────────
+streamlit>=1.32.0
+plotly>=5.18.0
+altair>=5.2.0
+
+# ─── Scheduling ────────────────────────────────────────
+APScheduler>=3.10.4
+schedule>=1.2.1
+
+# ─── Database ──────────────────────────────────────────
+# sqlite3 is built-in to Python
+
+# ─── Reporting ─────────────────────────────────────────
+jinja2>=3.1.3
+weasyprint>=62.0
+
+# ─── Utils ─────────────────────────────────────────────
+aiohttp>=3.9.0
+tenacity>=8.2.3
