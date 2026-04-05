@@ -342,6 +342,63 @@ if not daily_df.empty:
 else:
     st.info("No daily performance data yet.")
 
+# ══════════════════════════════════════════════════════════════════════════
+# SECTION 7 — Claude API Token Usage
+# ══════════════════════════════════════════════════════════════════════════
+st.subheader("🧠 Claude API Token Usage")
+
+def get_claude_usage() -> dict:
+    try:
+        import builtins
+        agents = getattr(builtins, "TRADING_BOT_AGENTS", None)
+        if agents and "research" in agents:
+            claude = agents["research"].claude
+            return claude.get_usage_report()
+    except Exception:
+        pass
+    return {}
+
+usage = get_claude_usage()
+if usage:
+    cu1, cu2, cu3, cu4, cu5 = st.columns(5)
+    cu1.metric("Total API Calls", usage.get("total_calls", 0))
+    cu2.metric("Input Tokens", f"{usage.get('total_input_tokens', 0):,}")
+    cu3.metric("Output Tokens", f"{usage.get('total_output_tokens', 0):,}")
+    cu4.metric("Total Tokens", f"{usage.get('total_tokens', 0):,}")
+    cu5.metric("Est. Cost (USD)", f"${usage.get('estimated_cost_usd', 0):.4f}")
+
+    st.markdown("**Calls by type:**")
+    by_type = usage.get("calls_by_type", {})
+    tok_by_type = usage.get("tokens_by_type", {})
+    type_rows = []
+    for t, count in by_type.items():
+        tok = tok_by_type.get(t, {})
+        in_t = tok.get("in", 0)
+        out_t = tok.get("out", 0)
+        cost = (in_t / 1_000_000 * 3.0) + (out_t / 1_000_000 * 15.0)
+        type_rows.append({
+            "Type": t,
+            "Calls": count,
+            "Input tokens": in_t,
+            "Output tokens": out_t,
+            "Est. cost USD": f"${cost:.5f}",
+        })
+    if type_rows:
+        st.dataframe(pd.DataFrame(type_rows), use_container_width=True, hide_index=True)
+
+    # Per-plan breakdown
+    st.markdown("""
+    **Szacowane zużycie na plan (claude-sonnet-4-6):**
+    | Plan | Limit tokenów/mies. | Bot wystarczy na... |
+    |---|---|---|
+    | Free (brak) | 0 – musisz płacić | — |
+    | Pay-as-you-go | bez limitu | zależnie od aktywności |
+    | Typowa sesja (1h) | ~50k–200k tokenów | ≈ $0.10–$0.40 |
+    | Dzień aktywnego tradingu | ~500k–2M tokenów | ≈ $1–$6 |
+    """)
+else:
+    st.info("Token usage will appear here when the bot (main.py) is running.")
+
 # ── Footer ─────────────────────────────────────────────────────────────────
 st.markdown("---")
 st.markdown(
